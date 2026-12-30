@@ -1,33 +1,47 @@
 Objective
-Configure VLAN segmentation across two Cisco switches and establish an 802.1Q trunk to carry multiple VLANs between switches.
-Verify that devices in the same VLAN can communicate across the trunk while devices in different VLANs remain isolated without Layer 3 routing.
+Configure Router on a Sticket between Cisco switch and Cisco router establishing proper encapsulation so that devices in separate VLANS are able to communicate.
+Verify that devices in different VLAN can communicate across the trunk.
 
 Technologies
 VLANs and Layer 2 segmentation
 Access ports
 IEEE 802.1Q trunking
 Native VLAN configuration
-DTP negotiation control
-Spanning Tree PortFast
-Layer 2 connectivity verification
+IP Addressing
 
 ADDRESSING TABLE
 Device: PC1
 Interface: NIC
 IP Address: 192.168.10.11/24
-VLAN: 10 STAFF
+VLAN: 10 
 
+Device: PC2
+Interface: NIC
+IP Address: 192.168.20.11/24
+VLAN: 20 
+
+Device: R1
+Interface: g0/0.10
+IP Address: 192.168.10.1/24
+VLAN: 10 
+
+Device: R1
+Interface: g0/0.20
+IP Address: 192.168.20.1/24
+VLAN: 20
+
+Device: R1
+Interface: g0/0.999
+IP Address: none
+VLAN: Native 
 
 TASKS
-1. Create VLAN 10 STAFF, VLAN 20 GUEST, and VLAN 999 NATIVE-UNUSED on both switches.
-2. Configure Fa0/1 as a VLAN 10 access port on each switch.
-3. Configure Fa0/2 as a VLAN 20 access port on each switch.
-4. Enable Spanning Tree PortFast on all PC-facing access ports.
-5. Configure Gi0/1 as a static 802.1Q trunk.
-6. Disable DTP negotiation.
-7. Set native VLAN 999 and allow only VLANs 10, 20, and 999.
-8. Verify same-VLAN connectivity across the trunk.
-9. Verify inter-VLAN communication fails without Layer 3 routing.
+1. Build VLANS 10,20 and 999 on SW1
+    -Place PC1 and PC2 in VLANS 10 and 20 
+2. Make SW1 g0/1 a trunk with native vlan 999 
+3. Create R1 g0/0 as a trunk
+4. Add subinterface per VLAN, including native VLAN.
+5. Confirm PC's are able to ping one another 
 
 VERIFICATION
 Command: show vlan brief
@@ -43,31 +57,10 @@ Expected:
 - Native VLAN is 999.
 - VLANs 10, 20, and 999 are allowed.
 - VLANs 10, 20, and 999 are active and forwarding on the trunk.
+
 CONNECTIVITY TESTING
-PC1 to PC3: Success
-PC2 to PC4: Success
-PC1 to PC2: Failure
-PC1 to PC4: Failure
-From PC1:
-ping 192.168.10.12
-Expected: Successful replies from PC3.
-ping 192.168.20.11
-Expected: Failure because PC2 is in a different VLAN and no Layer 3 routing is configured.
+PC1 to PC2: Success
+PC1 to R1 Gateway: Success
+PC2 to R1 Gateway: Success
 
-Investigation:
-show interfaces trunk
-show cdp neighbors
-show logging
-Resolution:
-interface gi0/1
-switchport trunk native vlan 999
-Verify both switches use native VLAN 999 and confirm the trunk is operating correctly.
-
-LESSONS LEARNED
-- VLANs provide Layer 2 segmentation.
-- 802.1Q trunks carry multiple VLANs over one physical link.
-- Access ports associate end devices with a single VLAN.
-- Native VLAN settings should match at both ends of a trunk.
-- Allowed VLAN lists must include the VLANs that need to traverse the trunk.
-- Devices in different VLANs require Layer 3 routing to communicate.
 
