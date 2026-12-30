@@ -66,30 +66,6 @@ Expected: Successful replies from PC3.
 ping 192.168.20.11
 Expected: Failure because PC2 is in a different VLAN and no Layer 3 routing is configured.
 
-TROUBLESHOOTING EXERCISE 1 - ALLOWED VLAN MISMATCH
-Introduce the fault on SW1:
-interface gi0/1
-switchport trunk allowed vlan 30
-Symptoms:
-- PC1 can no longer reach PC3.
-- PC2 can no longer reach PC4.
-- The trunk no longer carries VLANs 10 and 20.
-Investigation:
-show interfaces trunk
-show vlan brief
-Resolution:
-interface gi0/1
-switchport trunk allowed vlan 10,20,999
-Repeat the ping tests and confirm connectivity is restored.
-TROUBLESHOOTING EXERCISE 2 - NATIVE VLAN MISMATCH
-Introduce the fault on SW2:
-interface gi0/1
-switchport trunk native vlan 1
-Symptoms:
-- CDP reports a native VLAN mismatch.
-- Tagged traffic for VLANs 10 and 20 can continue working.
-- Untagged traffic on the trunk may be classified into different VLANs at each end.
-
 Investigation:
 show interfaces trunk
 show cdp neighbors
@@ -98,6 +74,7 @@ Resolution:
 interface gi0/1
 switchport trunk native vlan 999
 Verify both switches use native VLAN 999 and confirm the trunk is operating correctly.
+
 LESSONS LEARNED
 - VLANs provide Layer 2 segmentation.
 - 802.1Q trunks carry multiple VLANs over one physical link.
