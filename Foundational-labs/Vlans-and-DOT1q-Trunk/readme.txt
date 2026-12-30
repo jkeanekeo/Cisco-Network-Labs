@@ -105,5 +105,4 @@ LESSONS LEARNED
 - Native VLAN settings should match at both ends of a trunk.
 - Allowed VLAN lists must include the VLANs that need to traverse the trunk.
 - Devices in different VLANs require Layer 3 routing to communicate.
-LAB REFERENCE
-https://clifford.network/labs#vlans-trunk
+
