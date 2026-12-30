@@ -1,0 +1,55 @@
+LAB 01 - VLANs and 802.1Q Trunking
+FAULT 1 - ALLOWED VLAN MISMATCH
+Introduce fault on SW1:
+interface gi0/1
+switchport trunk allowed vlan 30
+
+Symptoms:
+PC1 cannot reach PC3.
+PC2 cannot reach PC4.
+VLANs 10 and 20 are no longer permitted across the trunk.
+
+Investigation:
+show interfaces trunk
+show vlan brief
+
+Root Cause:
+The trunk allowed VLAN list was overwritten with VLAN 30 instead of retaining VLANs 10, 20, and 999.
+
+Resolution:
+interface gi0/1
+switchport trunk allowed vlan 10,20,999
+
+Verification:
+Ping PC1 to PC3.
+Ping PC2 to PC4.
+Expected: Both pings succeed after restoring the allowed VLAN list.
+
+FAULT 2 - NATIVE VLAN MISMATCH
+Introduce fault on SW2:
+interface gi0/1
+switchport trunk native vlan 1
+
+Symptoms:
+CDP reports a native VLAN mismatch.
+Tagged VLAN 10 and VLAN 20 traffic can continue working.
+Untagged traffic may be classified into different VLANs at each end.
+
+Investigation:
+show interfaces trunk
+show cdp neighbors
+show logging
+
+Root Cause:
+SW1 uses native VLAN 999 while SW2 uses native VLAN 1.
+
+Resolution:
+interface gi0/1
+switchport trunk native vlan 999
+
+Verification:
+Confirm native VLAN 999 on both switches.
+Check trunk status.
+Confirm CDP mismatch messages stop.
+Retest PC1 to PC3 and PC2 to PC4.
+Expected: Same-VLAN connectivity works and native VLAN mismatch is resolved.
