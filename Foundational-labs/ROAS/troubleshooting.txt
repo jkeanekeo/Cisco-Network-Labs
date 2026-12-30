@@ -1,0 +1,59 @@
+LAB 02 - ROAS
+FAULT 1 - Shut down R1 g0/0
+
+Symptoms:
+Sub interfaces on R1 go down 
+PC1 and PC2 are no longer able to communicate.
+
+Investigation:
+show ip int br
+
+Root Cause:
+The subinterfaces inherit the state of the parent which was shutdown. 
+
+Resolution:
+interface g0/0
+no shutdown
+
+Verification:
+Ping PC1 to PC2.
+
+FAULT 2 - Altering encapsulation on R1 g0/0.20
+Introduce fault on SW2:
+interface gi0/0.2
+encapsulation dot1q 30
+
+Symptoms:
+PC2 is unable to reach default gateway because R1 is tagging and expecting traffic from vlan 30
+
+Investigation:
+show running-config int g0/0.20
+
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 30
+ ip address 192.168.20.1 255.255.255.0
+
+Root Cause:
+R1 uses encapsulation 30 when PC2 is in vlan 20.
+
+Resolution:
+interface gi0/0.20
+encapsulation dot1q 20
+
+Verification:
+show running-config 
+!
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ 
+Retest PC2 ping to gateway ip 192.168.20.1
+
+C:\>ping 192.168.20.1
+
+Pinging 192.168.20.1 with 32 bytes of data:
+
+Reply from 192.168.20.1: bytes=32 time<1ms TTL=255
+Reply from 192.168.20.1: bytes=32 time<1ms TTL=255
+Reply from 192.168.20.1: bytes=32 time<1ms TTL=255
+Reply from 192.168.20.1: bytes=32 time<1ms TTL=255
