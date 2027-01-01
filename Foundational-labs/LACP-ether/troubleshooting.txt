@@ -1,0 +1,90 @@
+LAB 03 - Etherchannel 
+FAULT 1 - Alter DSW2 port channel mode to ON
+
+Symptoms:
+SW2 aggregates ports but is unable to establish etherchannel relationship with DSW1 because of different
+portchannel modes 
+
+Investigation:
+SW1#show ether summ
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SD)           LACP   Gig0/1(I) Gig0/2(I) 
+-Flag indicates that etherchannel group is in "stand-alone state" meaning it does not have an etherchannel 
+relationship with DSW2 although LACP is activated on DSW1 
+
+SW2 (config)#show running-config
+!
+interface GigabitEthernet0/1
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,999
+ switchport mode trunk
+ channel-group 1 mode on
+!
+interface GigabitEthernet0/2
+ switchport trunk native vlan 999
+ switchport trunk allowed vlan 10,20,999
+ switchport mode trunk
+ channel-group 1 mode on
+!
+-Investigation found in DSW2 running-config that portchannel is configured with "on"
+
+Resolution:
+SW2(config-if)#int range g0/1 - 2
+SW2(config-if-range)#no channel-group 1 mode on 
+SW2(config-if-range)#channel-group 1 mode active
+
+Verification:
+SW2(config-if-range)#do show ether summ
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SU)           LACP   Gig0/1(P) Gig0/2(P) 
+
+SW1#show ether summ
+Flags:  D - down        P - in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+
+Number of channel-groups in use: 1
+Number of aggregators:           1
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+----------------------------------------------
+
+1      Po1(SU)           LACP   Gig0/1(P) Gig0/2(P) 
+
+-both switches are showing that are successfully aggregated in LACP 
